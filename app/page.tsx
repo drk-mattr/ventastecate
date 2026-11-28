@@ -8,6 +8,7 @@ import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { TypeShortcuts } from '@/components/home/type-shortcuts'
 import { CommunityFeed } from '@/components/home/community-feed'
+import { NewsRail } from '@/components/home/news-rail'
 import { TrendingStrip } from '@/components/home/trending-strip'
 import { ItemCarousel } from '@/components/items/item-carousel'
 import { fetchTrendingItems } from '@/lib/items/carousel'
@@ -104,6 +105,45 @@ async function getStories(supabase: Awaited<ReturnType<typeof createClient>>): P
   return stories
 }
 
+// ── News + events rail (2026-11-28): the homepage's fast lane ──
+// News and events live in their own horizontal rail at the top and
+// leave the main feed, so the feed is the marketplace again. Rail
+// rule: news older than 48h drops out, past events leave by the same
+// archive predicate as the feed. Both stay live forever on their
+// detail pages and in search — the rail is prominence, not existence.
+// Lives outside the page component for the same purity reason as
+// getTopBusinesses (Date.now() is flagged during render).
+async function getRailItems(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  townFilter: string | null,
+): Promise<ListingWithImages[]> {
+  const railSelect = `
+    *,
+    images:listing_images( id, image_url, order_index ),
+    profile:profiles( id, username, display_name, avatar_url ),
+    store:stores( id, slug, name, avatar_url )
+  `
+  let railQuery = supabase
+    .from('listings')
+    .select(railSelect)
+    .eq('status', 'active')
+    .in('listing_type', ['news', 'event'])
+  if (townFilter) railQuery = railQuery.or(townFilter)
+  const { data: railRaw } = await railQuery.order('created_at', { ascending: false }).limit(24)
+  const now = Date.now()
+  const cutoff = now - 48 * 60 * 60 * 1000
+  return excludePastEvents(railRaw || [])
+    .filter((l) => l.listing_type !== 'news' || new Date(l.created_at).getTime() >= cutoff)
+    .slice(0, 12) as unknown as ListingWithImages[]
+}
+
+// News + events belong in the rail, not the main feed (2026-11-28).
+// The feed is the marketplace again — this predicate is the other
+// half of the rail rule, applied as a JS filter like excludePastEvents.
+function isMarketplaceListing(listing: { listing_type?: string | null }): boolean {
+  return listing.listing_type !== 'news' && listing.listing_type !== 'event'
+}
+
 export default async function Home({ searchParams }: HomeProps) {
   const supabase = await createClient()
   const { feed: feedParam } = await searchParams
@@ -185,9 +225,10 @@ export default async function Home({ searchParams }: HomeProps) {
   // past events stay live and findable.
   const { data: feedRaw } = await feedQuery.limit(60)
   const feedFresh = excludePastEvents(feedRaw || [])
+  // News + events live in the rail now, not the main feed.
   // If only businesses are followed, the seller feed must start empty —
   // otherwise the unfiltered newest-30 would leak into Siguiendo.
-  let feedListings = showFollowing && followingIds.length === 0 ? [] : feedFresh
+  let feedListings = showFollowing && followingIds.length === 0 ? [] : feedFresh.filter(isMarketplaceListing)
   // Following a business adds its mentions to Siguiendo: listings tagged with
   // it, or linked via the junction table, merged and re-sorted newest first.
   // Following a store adds its own listings the same way (store_id match).
@@ -214,7 +255,9 @@ export default async function Home({ searchParams }: HomeProps) {
     }
     const byId = new Map<string, NonNullable<typeof feedRaw>[number]>()
     for (const l of [...(feedListings || []), ...(bizListings || []), ...(storeListings || [])]) byId.set(l.id, l)
-    feedListings = excludePastEvents([...byId.values()].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())).slice(0, 30)
+    // The merge can pull news/events back in (a followed business's
+    // news, a store's event) — filter them out before the slice.
+    feedListings = excludePastEvents([...byId.values()].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())).filter(isMarketplaceListing).slice(0, 30)
   }
 
   // ── Trending: engagement-ranked, so good posts actually get seen ──
@@ -273,6 +316,7 @@ export default async function Home({ searchParams }: HomeProps) {
 
   const topBusinesses = await getTopBusinesses(supabase, feedTowns)
   const stories = await getStories(supabase)
+  const railItems = await getRailItems(supabase, townFilter)
 
   // ── Trending items: the cross-kind "En tendencia" carousel
   // (034D activity ordering + §11.3 gate, same as the type pages).
@@ -313,6 +357,9 @@ export default async function Home({ searchParams }: HomeProps) {
             with zero stories it costs 0px, and the add-story "+" moves
             to the feed header row next to Filtros. */}
         <StoriesRail stories={stories} signedIn={Boolean(currentUser)} currentUserId={currentUser?.id ?? null} />
+        {/* News + events rail: the fast lane, directly under the
+            stories. Renders nothing when empty. */}
+        <NewsRail items={railItems} />
         {/* No hero anymore: search lives in the header nav bar, and this
             slim row keeps the type/category shortcuts. The space the
             hero took is now the Top section below. */}

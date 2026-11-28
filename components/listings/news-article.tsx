@@ -7,6 +7,7 @@ import { ListingImageGallery } from '@/components/listings/listing-image-gallery
 import { ListingTitleCard } from '@/components/listings/listing-title-card'
 import { CommentSection } from '@/components/listings/comment-section'
 import { ListingEngagementBar } from '@/components/listings/listing-engagement-bar'
+import { ArticleViewTracker } from '@/components/listings/article-view-tracker'
 import { FollowButton } from '@/components/user/follow-button'
 import { StoreFollowButton } from '@/components/stores/store-follow-button'
 import { ReporterBadge } from '@/components/user/reporter-badge'
@@ -41,6 +42,9 @@ export interface NewsArticleListing {
   /** AI-written subtitle (migration 063). Null → the article falls
       back to the opening-line lede. */
   subtitle?: string | null
+  /** Article view count (migration 062). Shown only above 100;
+      absent pre-062 → nothing renders. */
+  views_count?: number | null
   category: string
   location: string
   city?: string | null
@@ -282,6 +286,11 @@ export function NewsArticle({
             )}
             <p className="text-xs text-gray-500 mt-0.5 whitespace-nowrap">
               {minutes} min de lectura · {shortDate}
+              {/* View count (migration 062): only once it clears
+                  100 — below that the line stays exactly as it was. */}
+              {listing.views_count != null && listing.views_count > 100 && (
+                <> · {listing.views_count.toLocaleString('es-MX')} vistas</>
+              )}
             </p>
             {/* The description lives in the rail on desktop (lg+),
                 is hidden on phones, and shows compactly on tablets
@@ -406,6 +415,11 @@ export function NewsArticle({
         initialComments={comments}
         currentUserId={currentUserId}
       />
+
+      {/* View beacon (migration 062): counts one view per viewer
+          per day for this article. Fire-and-forget — a failed
+          beacon never affects the page. */}
+      <ArticleViewTracker listingId={listing.id} />
     </article>
     </div>
   )

@@ -86,6 +86,9 @@ export type Listing = {
   /** AI-written article subtitle (migration 063). Null → the article
       falls back to the opening-line lede. */
   subtitle?: string | null
+  /** Article view count (migration 062). News articles only;
+      0 until the first counted views land. */
+  views_count?: number
   price: number
   /** Listing currency (migration 038). Absent pre-038 → treat as MXN. */
   currency?: 'MXN' | 'USD'

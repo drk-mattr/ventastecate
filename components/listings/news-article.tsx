@@ -286,9 +286,9 @@ export function NewsArticle({
             )}
             <p className="text-xs text-gray-500 mt-0.5 whitespace-nowrap">
               {minutes} min de lectura · {shortDate}
-              {/* View count (migration 062): only once it clears
-                  100 — below that the line stays exactly as it was. */}
-              {listing.views_count != null && listing.views_count > 100 && (
+              {/* View count (migration 062): no minimum for now —
+                  show it from zero so we can see if anyone lands. */}
+              {listing.views_count != null && (
                 <> · {listing.views_count.toLocaleString('es-MX')} vistas</>
               )}
             </p>

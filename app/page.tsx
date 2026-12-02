@@ -15,7 +15,7 @@ import { fetchTrendingItems } from '@/lib/items/carousel'
 import { TopBusinesses, TopBusiness } from '@/components/businesses/top-businesses'
 import { FirstVisit } from '@/components/home/first-visit'
 import { StoriesRail } from '@/components/stories/stories-rail'
-import { AddStoryButton } from '@/components/stories/add-story-button'
+import { FeedComposer } from '@/components/home/feed-composer'
 import { HomeFilterButton } from '@/components/home/home-filter-button'
 import { ListingWithImages, StoryWithAuthor } from '@/lib/types/database'
 import { getEngagementCounts, attachEngagementCounts } from '@/lib/listings/engagement-counts'
@@ -183,6 +183,19 @@ export default async function Home({ searchParams }: HomeProps) {
   // One auth lookup for the page: the Siguiendo branch and the stories
   // rail (add-story affordance) both need to know if someone is signed in.
   const { data: { user: currentUser } } = await supabase.auth.getUser()
+
+  // Composer avatar: the signed-in user's profile photo, fail-closed
+  // to null (guest / no profile / query error all render the generic
+  // circle in the composer).
+  let composerAvatarUrl: string | null = null
+  if (currentUser) {
+    const { data: composerProfile } = await supabase
+      .from('profiles')
+      .select('avatar_url')
+      .eq('id', currentUser.id)
+      .maybeSingle()
+    composerAvatarUrl = composerProfile?.avatar_url ?? null
+  }
 
   // Following feed: listings from sellers the logged-in user follows,
   // newest first, reusing the same card shell as the main feed.
@@ -354,8 +367,9 @@ export default async function Home({ searchParams }: HomeProps) {
       <main className="flex-1">
         {/* Stories: compact circles at the top, WhatsApp/Instagram
             pattern. The rail renders only when a real story exists —
-            with zero stories it costs 0px, and the add-story "+" moves
-            to the feed header row next to Filtros. */}
+            with zero stories it costs 0px, and the historia entry
+            lives in the feed composer row below (quiet "Historia"
+            action, signed in only). */}
         <StoriesRail stories={stories} signedIn={Boolean(currentUser)} currentUserId={currentUser?.id ?? null} />
         {/* News + events rail: the fast lane, directly under the
             stories. Renders nothing when empty. */}
@@ -389,15 +403,17 @@ export default async function Home({ searchParams }: HomeProps) {
             <Link href="/?feed=siguiendo" className={`pb-2 text-sm font-semibold ${showFollowing ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
               Siguiendo
             </Link>
-            {/* Mobile home: add-story "+" (only while the rail is
-                hidden — no real stories) + Filtros, right-aligned.
-                sm:hidden: desktop keeps the tabs-only row. The "+"
-                opens the same composer as the rail's add circle. */}
+            {/* Mobile home: Filtros, right-aligned. sm:hidden:
+                desktop keeps the tabs-only row. (The add-story "+"
+                that used to sit here moved into the composer row
+                below as the quiet "Historia" action.) */}
             <div className="ml-auto flex sm:hidden items-center gap-2">
-              {currentUser && stories.length === 0 && <AddStoryButton variant="header" />}
               <HomeFilterButton />
             </div>
           </div>
+          {/* Facebook-style composer: the posting entry at the top of
+              the main feed, on both tabs. */}
+          <FeedComposer avatarUrl={composerAvatarUrl} signedIn={Boolean(currentUser)} />
           {/* No heading here: the tabs above already say
               "Anuncios Recientes" / "Siguiendo" — repeating it as an
               H2 was a duplicate line every competitor app skips. */}

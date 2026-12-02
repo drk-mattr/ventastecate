@@ -7,13 +7,17 @@ import { compressImage } from '@/lib/images/compress'
 import { StoryComposer } from './story-composer'
 
 // Shared add-story entry: the file input + compression + full-screen
-// composer, owned once here so the stories rail's add circle and the
-// feed-header "+" (shown when the rail is hidden) are the same code,
-// not two copies. Nothing is published until Publicar in the composer.
+// composer, owned once here so the stories rail's add circle, the
+// feed composer's quiet "Historia" action, and the feed-header "+"
+// (kept for now, unused since the composer row landed) are the same
+// code, not three copies. Nothing is published until Publicar in the
+// composer.
 interface AddStoryButtonProps {
   /** 'rail' = the 48px dashed circle inside the stories rail;
-      'header' = the small 32px dashed "+" in the feed header row. */
-  variant: 'rail' | 'header'
+      'header' = the small 32px dashed "+" in the feed header row;
+      'composer' = the quiet "Historia" text button in the feed
+      composer row at the top of the main feed. */
+  variant: 'rail' | 'header' | 'composer'
   /** Rail-level error display (the rail shows it under the row, as
       before). Without it, an error renders as a small fixed toast
       so a failed tap never fails silently. */
@@ -69,8 +73,23 @@ export function AddStoryButton({ variant, onUploadError }: AddStoryButtonProps) 
   }
 
   const isRail = variant === 'rail'
+  const isComposer = variant === 'composer'
 
-  const button = (
+  // Composer: a quiet text button — Plus + "Historia", gray text,
+  // no border or dashed circle. Same hidden file input + StoryComposer
+  // flow as the other variants.
+  const button = isComposer ? (
+    <button
+      type="button"
+      onClick={() => fileRef.current?.click()}
+      disabled={uploading}
+      aria-label="Agregar historia"
+      className="flex shrink-0 items-center gap-1 text-sm font-medium text-gray-500 hover:text-gray-900 disabled:opacity-50"
+    >
+      <Plus className="h-4 w-4" />
+      Historia
+    </button>
+  ) : (
     <button
       type="button"
       onClick={() => fileRef.current?.click()}

@@ -31,13 +31,17 @@ type CurrentData = {
 
 const QUICK_LANES: BorderLane[] = ['auto', 'peatonal', 'comercial']
 
-// The Garita chip in the header, right of the search bar: the
-// live Auto-north headline as the trigger ("Garita · 120 min
-// (hace 5 min)") — and a dropdown, not a link. Freshness is text
-// only, monochrome, no colored dots. When there is no current
-// number (stale or no data at all) it renders plain "Garita"
-// with no time — a stale number is never shown as current, same
-// rule as the page.
+// The Garita chip in the header: the live Auto-north headline as
+// the trigger ("Garita · 120 min (hace 5 min)") — and a dropdown,
+// not a link. Freshness is text only, monochrome, no colored
+// dots. When there is no current number (stale or no data at
+// all) it renders plain "Garita" with no time — a stale number
+// is never shown as current, same rule as the page.
+//
+// Two instances ride in the header (2026-12-12): desktop right
+// of the search bar (the default className), mobile in the top
+// row next to the bell (className="inline-flex lg:hidden py-2").
+// Only one is ever visible; both read the same endpoint.
 //
 // The menu: a 3-lane quick view (same /api/border/current fetch
 // as the trigger, so no new polling), "Ver la garita", and
@@ -52,7 +56,13 @@ const QUICK_LANES: BorderLane[] = ['auto', 'peatonal', 'comercial']
 // its router.refresh()), on window focus, and every 60 s —
 // never the old 5-minute poll, which let the chip sit on a
 // pre-report number while the page had already moved on.
-export function GaritaHeaderChip({ onReport }: { onReport: () => void }) {
+export function GaritaHeaderChip({
+  onReport,
+  className = 'hidden lg:inline-flex',
+}: {
+  onReport: () => void
+  className?: string
+}) {
   const [current, setCurrent] = useState<CurrentData | null>(null)
 
   useEffect(() => {
@@ -91,7 +101,7 @@ export function GaritaHeaderChip({ onReport }: { onReport: () => void }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="hidden lg:inline-flex items-center gap-1 shrink-0 whitespace-nowrap text-sm text-gray-700 hover:text-gray-900"
+          className={`${className} items-center gap-1 shrink-0 whitespace-nowrap text-sm text-gray-700 hover:text-gray-900`}
           aria-label="Garita — tiempos de espera en la frontera"
         >
           <span className="font-medium">Garita</span>

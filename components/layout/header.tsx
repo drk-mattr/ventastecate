@@ -98,9 +98,10 @@ export function Header() {
 
         {/* Search lives in the nav bar on every page except business
             views and the posting form, including the homepage — the old big hero search was
-            removed 2026-11-04. The Garita chip rides in this same
-            cluster, immediately right of the search bar (desktop
-            only), so it hides together with the search on business
+            removed 2026-11-04. The desktop Garita chip rides in this
+            same cluster, immediately right of the search bar (the
+            mobile instance is in the actions cluster), so it hides
+            together with the search on business
             views — business pages keep their clean header, and the
             avatar drawer still links Garita there. */}
         {!hideHeaderSearch && (
@@ -113,6 +114,17 @@ export function Header() {
         )}
 
         <div className="order-2 sm:order-3 flex items-center gap-2 shrink-0">
+          {/* Mobile Garita chip (2026-12-12): top row, left of the
+              bell — the desktop instance rides right of the search
+              bar. Same hide rule as the search, so business views
+              and the posting form keep their clean header. Renders
+              for guests too; wait times are public. */}
+          {!hideHeaderSearch && (
+            <GaritaHeaderChip
+              onReport={openBorderReport}
+              className="inline-flex lg:hidden py-2"
+            />
+          )}
           {loading ? null : user ? (
             <>
               {/* Publish CTA — same orange pill as the homepage, not an outline button,

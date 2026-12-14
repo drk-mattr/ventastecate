@@ -37,11 +37,20 @@ export function SuggestInfoForm({ businessId, current, categories }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true); setError('')
-    const res = await fetch(`/api/businesses/${businessId}/suggest-info`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, address, hours, category, website }),
-    })
+    let res: Response
+    try {
+      res = await fetch(`/api/businesses/${businessId}/suggest-info`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, address, hours, category, website }),
+      })
+    } catch {
+      // Network throw (audit T6): without this the button stayed in
+      // its loading state forever with no error shown.
+      setError('Sin conexión. Revisa tu internet e inténtalo de nuevo.')
+      setLoading(false)
+      return
+    }
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
       setError((data as { error?: string }).error || 'No se pudo guardar la información')

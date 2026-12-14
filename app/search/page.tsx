@@ -220,7 +220,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     }
   }
 
-  const resultCount = listingsWithImages.length
+  // The header count covers everything shown on the page — listings
+  // plus the Tipos and Negocios sections above the grid. Counting
+  // listings only read "0 resultados" over visible business/type
+  // results (audit N1).
+  const resultCount =
+    listingsWithImages.length + matchingBusinesses.length + matchingKinds.length
   const resultLabel = resultCount === 1 ? t.listings.result : t.listings.results
 
   // The scope the results actually show under: the site-wide region
@@ -367,12 +372,26 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </section>
         )}
 
-        {/* Full-width results grid */}
+        {/* Full-width results grid. The global empty state renders
+            only when Tipos, Negocios AND listings are all empty —
+            above visible sections it contradicted them (audit N1). */}
         {listingsWithImages.length > 0 ? (
           <CommunityFeed
             initialListings={listingsWithImages}
             className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 items-start"
           />
+        ) : matchingBusinesses.length > 0 || matchingKinds.length > 0 ? (
+          <p className="text-sm text-gray-500">
+            Sin anuncios{q ? ` para «${q}»` : ''} todavía.
+            {!LOCK_TO_TECATE && effectiveCountry && !isGlobal && (
+              <>
+                {' '}
+                <Link href={toggleHref} className="text-gray-900 hover:underline">
+                  {t.listings.searchWorldwide}
+                </Link>
+              </>
+            )}
+          </p>
         ) : (
           <EmptyState message={t.listings.noResults}>
             {!LOCK_TO_TECATE && effectiveCountry && !isGlobal && (

@@ -1011,7 +1011,11 @@ function NewListingForm() {
     setLoading(false)
     if (failed.length === 0) {
       setUploadProgress(null)
-      router.push(`/listings/${publishedListingId}`)
+      // Stay on the form while a tag/video failure is still pending
+      // (audit T3) — navigating away would strand it unresolved.
+      if (!tagWarning && !videoFailed) {
+        router.push(`/listings/${publishedListingId}`)
+      }
     } else {
       setError('Todavía no se pudieron subir todas las fotos. Revisa tu conexión e inténtalo de nuevo.')
     }
@@ -1038,7 +1042,10 @@ function NewListingForm() {
     setLoading(false)
     if (ok) {
       setTagWarning(null)
-      router.push(`/listings/${publishedListingId}`)
+      // Stay while photo/video failures are still pending (audit T3).
+      if (failedImages.length === 0 && !videoFailed) {
+        router.push(`/listings/${publishedListingId}`)
+      }
     } else {
       setError('Todavía no se pudo guardar la etiqueta. Inténtalo de nuevo.')
     }
@@ -1131,7 +1138,10 @@ function NewListingForm() {
     setLoading(false)
     if (ok) {
       setVideoFailed(false)
-      router.push(`/listings/${publishedListingId}`)
+      // Stay while tag/photo failures are still pending (audit T3).
+      if (!tagWarning && failedImages.length === 0) {
+        router.push(`/listings/${publishedListingId}`)
+      }
     } else {
       setError('Todavía no se pudo subir el video. Revisa tu conexión e inténtalo de nuevo.')
     }
@@ -1404,6 +1414,14 @@ function NewListingForm() {
         itemTagsFailed = !(await postItemTags(listing.id))
       }
 
+      // Record the tag failure FIRST (audit T3): the photo/video
+      // early returns below used to run before setTagWarning, so a
+      // combined failure never surfaced the tag problem — and the
+      // photo retry then navigated away with tags silently
+      // unresolved. The sticky bar renders all banners together.
+      if (businessTagFailed || itemTagsFailed) {
+        setTagWarning(businessTagFailed ? 'business' : 'items')
+      }
       if (imagesFailed) {
         setError('Tu anuncio ya está publicado, pero no se pudieron subir todas las fotos. Revisa tu conexión y reintenta solo las fotos.')
         setLoading(false)
@@ -1415,7 +1433,6 @@ function NewListingForm() {
         return
       }
       if (businessTagFailed || itemTagsFailed) {
-        setTagWarning(businessTagFailed ? 'business' : 'items')
         setLoading(false)
         return
       }

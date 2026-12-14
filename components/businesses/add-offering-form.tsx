@@ -42,11 +42,20 @@ export function AddOfferingForm({ businessId, businessCategory }: AddOfferingFor
     setSaving(true)
     setError('')
     setDone('')
-    const res = await fetch(`/api/businesses/${businessId}/items`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(kindId ? { kind_id: kindId } : { kind_name: kindName }),
-    })
+    let res: Response
+    try {
+      res = await fetch(`/api/businesses/${businessId}/items`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(kindId ? { kind_id: kindId } : { kind_name: kindName }),
+      })
+    } catch {
+      // Network throw (audit T6): without this the button stayed in
+      // its saving state forever with no error shown.
+      setSaving(false)
+      setError('Sin conexión. Revisa tu internet e inténtalo de nuevo.')
+      return
+    }
     setSaving(false)
     if (!res.ok) {
       const data = (await res.json().catch(() => null)) as { error?: string } | null
@@ -110,7 +119,16 @@ export function AddOfferingForm({ businessId, businessCategory }: AddOfferingFor
             setIsOpen(true)
             search.searchNow(search.query)
           }}
-          onBlur={() => setTimeout(() => setIsOpen(false), 150)}
+          onBlur={(e) => {
+            // Keep the dropdown open when focus moves to one of its
+            // buttons (keyboard Tab), so Enter/Space can activate
+            // them — the old onMouseDown-only buttons were
+            // unreachable by keyboard (audit T7). Close only when
+            // focus leaves the whole form.
+            if (!wrapperRef.current?.contains(e.relatedTarget as Node)) {
+              setTimeout(() => setIsOpen(false), 150)
+            }
+          }}
           placeholder="Ej: tacos de adobada, churros, corte de pelo…"
           className="pl-8 pr-3"
           disabled={saving}
@@ -149,10 +167,7 @@ export function AddOfferingForm({ businessId, businessCategory }: AddOfferingFor
                 key={kind.id}
                 type="button"
                 disabled={saving}
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  submitKind(kind.id, null)
-                }}
+                onClick={() => submitKind(kind.id, null)}
                 className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0 disabled:opacity-50"
               >
                 <Plus className="h-4 w-4 text-gray-400 shrink-0" />
@@ -169,10 +184,7 @@ export function AddOfferingForm({ businessId, businessCategory }: AddOfferingFor
               <button
                 type="button"
                 disabled={saving}
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  submitKind(null, trimmedQuery)
-                }}
+                onClick={() => submitKind(null, trimmedQuery)}
                 className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-gray-50 transition-colors bg-gray-50 border-t border-gray-100 disabled:opacity-50"
               >
                 <Plus className="h-4 w-4 text-gray-500 shrink-0" />

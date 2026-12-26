@@ -57,7 +57,7 @@ const SERVICE_CATEGORIES = [
 const EVENT_CATEGORIES = ['Eventos', 'Comida y Bebida', 'Anuncios Comunitarios', 'Empleos']
 
 const NEWS_CATEGORIES = [
-  'Noticias', 'Reseñas y Recomendaciones', 'Objetos Perdidos', 'Seguridad Pública', 'Anuncios Comunitarios', 'Empleos',
+  'Noticias', 'Reseñas y Recomendaciones', 'Objetos Perdidos', 'Seguridad Pública', 'Anuncios Comunitarios', 'Empleos', 'Deportes', 'Nacional', 'Mundo',
 ]
 
 // Neutral type config — verbs describe what the user is DOING, not what they're selling

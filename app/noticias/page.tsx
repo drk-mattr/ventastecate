@@ -186,7 +186,13 @@ export default async function Noticias({ searchParams }: NoticiasProps) {
     .filter((l) => !category || (l.category ?? '').trim() === category)
     .slice(0, limit)
 
-  const [hero, ...rest] = filtered
+  // Local stays the front page: on the unfiltered view the hero,
+  // pair, and Top stories come from local/regional stories only;
+  // Deportes/Nacional/Mundo render as their own sections below.
+  const WIDE = ['Deportes', 'Nacional', 'Mundo']
+  const isWide = (l: ListingWithImages) => WIDE.includes((l.category ?? '').trim())
+  const front = !place && !category ? filtered.filter((l) => !isWide(l)) : filtered
+  const [hero, ...rest] = front
   const pair = rest.slice(0, 2)
   const topStories = rest.slice(2, 6)
   const pool = rest.slice(6)
@@ -213,6 +219,13 @@ export default async function Noticias({ searchParams }: NoticiasProps) {
     : []
   const wide = unfiltered ? take(pool, 1)[0] : undefined
   const more = take(pool, 8)
+  const wideSections = unfiltered
+    ? WIDE.map((c) => ({
+        title: c,
+        href: `/noticias?categoria=${encodeURIComponent(c)}`,
+        items: filtered.filter((l) => (l.category ?? '').trim() === c).slice(0, 4),
+      }))
+    : []
 
   const today = new Date().toLocaleDateString('es-MX', {
     weekday: 'long',
@@ -351,6 +364,9 @@ export default async function Noticias({ searchParams }: NoticiasProps) {
           )}
 
           <Section title="Más noticias" items={more} />
+          {wideSections.map((sec) => (
+            <Section key={sec.title} title={sec.title} href={sec.href} items={sec.items} />
+          ))}
 
           {filtered.length >= limit && (
             <div className="mt-10 text-center">

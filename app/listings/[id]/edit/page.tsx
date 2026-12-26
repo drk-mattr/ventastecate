@@ -60,6 +60,9 @@ const NEWS_CATEGORIES = [
   'Seguridad Pública',
   'Anuncios Comunitarios',
   'Empleos',
+  'Deportes',
+  'Nacional',
+  'Mundo',
 ]
 
 function getCategoriesForType(type: ListingType) {

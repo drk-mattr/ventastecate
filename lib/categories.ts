@@ -43,6 +43,11 @@ export const NEWS_CATEGORIES = [
   'Seguridad Pública',
   'Anuncios Comunitarios',
   'Empleos',
+  // Wider sprinkle (2026-12-26, Greg): national/world/sports get
+  // their own sections on /noticias, below the local front page.
+  'Deportes',
+  'Nacional',
+  'Mundo',
 ]
 
 export function getCategoriesForType(type: ListingType): string[] {

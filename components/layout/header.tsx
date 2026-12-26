@@ -125,19 +125,21 @@ export function Header() {
               className="inline-flex lg:hidden py-2"
             />
           )}
+          {/* Publicar — the dedicated top-nav posting option
+              (2026-12-25: the feed's composer is gone). One orange
+              pill for everyone, guests included (guests compose as
+              guests and sign in at publish), rendered outside the
+              auth-loading branch so it is in the first paint, not
+              after auth resolves. Desktop only — phones keep the
+              bottom bar's center Publicar. Hidden on the posting
+              form itself. */}
+          {pathname !== '/listings/new' && (
+            <Button asChild size="sm" className="hidden md:inline-flex h-8 px-4 text-xs font-semibold rounded-full bg-orange-600 hover:bg-orange-700 text-white">
+              <Link href="/listings/new">{t.nav.publish}</Link>
+            </Button>
+          )}
           {loading ? null : user ? (
             <>
-              {/* Publish CTA — the dedicated top-nav Publicar option
-                  (2026-12-25: the feed's "¿Qué quieres publicar?"
-                  composer is gone; this pill is the posting entry on
-                  desktop, the mobile bottom bar's center button on
-                  phones). Orange pill, shown to guests too below;
-                  hidden on the posting form itself. */}
-              {pathname !== '/listings/new' && (
-                <Button asChild size="sm" className="hidden md:inline-flex h-8 px-4 text-xs font-semibold rounded-full bg-orange-600 hover:bg-orange-700 text-white">
-                  <Link href="/listings/new">{t.nav.publish}</Link>
-                </Button>
-              )}
               {/* Quick-access icons (desktop; mobile uses the bottom action bar).
                   The bell is activity notifications only now (see
                   NotificationBell) — threads live in the avatar menu
@@ -192,15 +194,8 @@ export function Header() {
             </>
           ) : (
             <>
-              {/* Desktop: Publicar first (guests compose as guests and
-                  sign in at publish — same flow the old feed composer
-                  opened), then inline auth buttons. */}
+              {/* Desktop: inline auth buttons — open the popup over the current page */}
               <div className="hidden md:flex items-center gap-2">
-                {pathname !== '/listings/new' && (
-                  <Button asChild size="sm" className="h-8 px-4 text-xs font-semibold rounded-full bg-orange-600 hover:bg-orange-700 text-white">
-                    <Link href="/listings/new">{t.nav.publish}</Link>
-                  </Button>
-                )}
                 <Button variant="ghost" size="sm" onClick={() => openAuth('login')} className="h-8 px-3 text-xs text-gray-600 hover:text-gray-900">
                   {t.nav.login}
                 </Button>

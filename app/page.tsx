@@ -365,25 +365,26 @@ export default async function Home({ searchParams }: HomeProps) {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <Header />
       <main className="flex-1">
-        {/* Stories: compact circles at the top, WhatsApp/Instagram
-            pattern. The rail renders only when a real story exists —
-            with zero stories it costs 0px, and the historia entry
-            lives in the feed composer row below (quiet "Historia"
-            action, signed in only). */}
+        {/* Type/category menu bar: directly under the header search
+            (2026-12-25, Greg: it looked off sitting between the news
+            rail and the trending strip — navigation belongs on top,
+            content below it). TypeShortcuts reads the URL for its
+            selected pill, so it needs a Suspense boundary
+            (useSearchParams). hideMobileTabs: on home the mobile tab
+            row leaves (Filtros in the feed header replaces it);
+            desktop pills and /search tabs stay. */}
+        <Suspense>
+          <TypeShortcuts hideMobileTabs />
+        </Suspense>
+        {/* Stories: compact circles under the menu bar, WhatsApp/
+            Instagram pattern. The rail renders only when a real story
+            exists — with zero stories it costs 0px, and the historia
+            entry lives in the feed composer row below (quiet
+            "Historia" action, signed in only). */}
         <StoriesRail stories={stories} signedIn={Boolean(currentUser)} currentUserId={currentUser?.id ?? null} />
         {/* News + events rail: the fast lane, directly under the
             stories. Renders nothing when empty. */}
         <NewsRail items={railItems} />
-        {/* No hero anymore: search lives in the header nav bar, and this
-            slim row keeps the type/category shortcuts. The space the
-            hero took is now the Top section below. */}
-        {/* TypeShortcuts reads the URL for its selected pill, so it
-            needs a Suspense boundary (useSearchParams). hideMobileTabs:
-            on home the mobile tab row leaves (Filtros in the feed
-            header replaces it); desktop pills and /search tabs stay. */}
-        <Suspense>
-          <TypeShortcuts hideMobileTabs />
-        </Suspense>
 
         {/* Trending: only when at least 3 posts have engagement — one
             engaged post in a full-width strip reads as an empty row, so

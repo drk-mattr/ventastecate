@@ -44,7 +44,7 @@ export function NewsRail({ items }: NewsRailProps) {
             Noticias y eventos
           </span>
           <Link
-            href="/search?type=news"
+            href="/noticias"
             className="text-xs font-medium text-gray-500 hover:text-gray-900"
           >
             Ver todas

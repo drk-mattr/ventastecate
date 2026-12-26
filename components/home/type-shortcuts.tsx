@@ -42,19 +42,19 @@ const SHORTCUTS: Shortcut[] = [
   { label: 'Productos', icon: Tag, match: (p: URLSearchParams) => p.get('type') === 'product', set: { type: 'product', category: null } },
   { label: 'Servicios', icon: Wrench, match: (p: URLSearchParams) => p.get('type') === 'service', set: { type: 'service', category: null } },
   { label: 'Eventos', icon: Megaphone, match: (p: URLSearchParams) => p.get('type') === 'event', set: { type: 'event', category: null } },
-  { label: 'Noticias', icon: Newspaper, match: (p: URLSearchParams) => p.get('type') === 'news', set: { type: 'news', category: null } },
+  { label: 'Noticias', icon: Newspaper, href: '/noticias' },
   { label: 'Gastro', icon: UtensilsCrossed, href: '/gastro' },
   { label: 'Casas: Renta', icon: KeyRound, match: (p: URLSearchParams) => p.get('category') === 'Casas en Renta', set: { type: null, category: 'Casas en Renta' } },
   { label: 'Casas: Venta', icon: Home, match: (p: URLSearchParams) => p.get('category') === 'Casas en Venta', set: { type: null, category: 'Casas en Venta' } },
   { label: 'Terrenos', icon: LandPlot, match: (p: URLSearchParams) => p.get('category') === 'Terrenos', set: { type: null, category: 'Terrenos' } },
 ]
 
-const TABS = [
+const TABS: { label: string; match?: (p: URLSearchParams) => boolean; set?: { type: string | null; category: string | null }; href?: string }[] = [
   { label: 'Todo', match: () => true, set: { type: null, category: null } },
   { label: 'Productos', match: (p: URLSearchParams) => p.get('type') === 'product', set: { type: 'product', category: null } },
   { label: 'Servicios', match: (p: URLSearchParams) => p.get('type') === 'service', set: { type: 'service', category: null } },
   { label: 'Eventos', match: (p: URLSearchParams) => p.get('type') === 'event', set: { type: 'event', category: null } },
-  { label: 'Noticias', match: (p: URLSearchParams) => p.get('type') === 'news', set: { type: 'news', category: null } },
+  { label: 'Noticias', href: '/noticias' },
 ]
 
 export function TypeShortcuts({ hideMobileTabs = false }: { hideMobileTabs?: boolean }) {
@@ -114,11 +114,11 @@ export function TypeShortcuts({ hideMobileTabs = false }: { hideMobileTabs?: boo
       <div className="container mx-auto px-4 flex sm:hidden items-center gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
         {TABS.map((t) => {
           // Todo is the default: active only when no type/category filter is set.
-          const active = t.label === 'Todo' ? !hasFilter : t.match(params)
+          const active = t.href ? pathname === t.href : t.label === 'Todo' ? !hasFilter : t.match?.(params)
           return (
             <Link
               key={t.label}
-              href={hrefFor(t.set)}
+              href={t.href ?? hrefFor(t.set!)}
               aria-current={active ? 'true' : undefined}
               className={`whitespace-nowrap px-1.5 py-2.5 text-xs font-medium border-b-2 transition-colors ${
                 active

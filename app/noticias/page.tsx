@@ -33,6 +33,16 @@ export const metadata: Metadata = {
 
 const PLACES = ['Tecate', 'Tijuana', 'Ensenada', 'Rosarito']
 
+// Stories carry their town in `city` when posted cleanly, but older
+// ones only have it inside the free-text `location` — resolve both,
+// same as the article tag pills.
+function placeOf(item: ListingWithImages): string | null {
+  const city = (item.city ?? '').trim()
+  if (city) return PLACES.find((p) => city.toLowerCase().startsWith(p.toLowerCase())) ?? city
+  const loc = (item.location ?? '').toLowerCase()
+  return PLACES.find((p) => loc.includes(p.toLowerCase())) ?? null
+}
+
 function timeAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime()
   const mins = Math.floor(diff / 60000)
@@ -63,7 +73,7 @@ function dek(item: ListingWithImages): string | null {
 
 function metaLine(item: ListingWithImages, withPlace = false): string {
   const parts = [sourceLabel(item), timeAgo(item.created_at)]
-  if (withPlace && item.city?.trim()) parts.push(item.city.trim())
+  if (withPlace && placeOf(item)) parts.push(placeOf(item)!)
   return parts.filter(Boolean).join(' · ')
 }
 
@@ -172,7 +182,7 @@ export default async function Noticias({ searchParams }: NoticiasProps) {
     .limit(120)
   const all = (data ?? []) as unknown as ListingWithImages[]
   const filtered = all
-    .filter((l) => !place || (l.city ?? '').trim().toLowerCase() === place.toLowerCase())
+    .filter((l) => !place || placeOf(l) === place)
     .filter((l) => !category || (l.category ?? '').trim() === category)
     .slice(0, limit)
 
@@ -199,7 +209,7 @@ export default async function Noticias({ searchParams }: NoticiasProps) {
     ? take(pool.filter((l) => (l.category ?? '').trim() === 'Seguridad Pública'), 4)
     : []
   const enTecate = unfiltered
-    ? take(pool.filter((l) => (l.city ?? '').trim().toLowerCase() === 'tecate'), 4)
+    ? take(pool.filter((l) => placeOf(l) === 'Tecate'), 4)
     : []
   const wide = unfiltered ? take(pool, 1)[0] : undefined
   const more = take(pool, 8)

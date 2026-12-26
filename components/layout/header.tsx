@@ -127,11 +127,17 @@ export function Header() {
           )}
           {loading ? null : user ? (
             <>
-              {/* Publish CTA — same orange pill as the homepage, not an outline button,
-                  so the primary action reads the same everywhere. */}
-              <Button asChild size="sm" className="hidden md:inline-flex h-8 px-4 text-xs font-semibold rounded-full bg-orange-600 hover:bg-orange-700 text-white">
-                <Link href="/listings/new">{t.nav.publish}</Link>
-              </Button>
+              {/* Publish CTA — the dedicated top-nav Publicar option
+                  (2026-12-25: the feed's "¿Qué quieres publicar?"
+                  composer is gone; this pill is the posting entry on
+                  desktop, the mobile bottom bar's center button on
+                  phones). Orange pill, shown to guests too below;
+                  hidden on the posting form itself. */}
+              {pathname !== '/listings/new' && (
+                <Button asChild size="sm" className="hidden md:inline-flex h-8 px-4 text-xs font-semibold rounded-full bg-orange-600 hover:bg-orange-700 text-white">
+                  <Link href="/listings/new">{t.nav.publish}</Link>
+                </Button>
+              )}
               {/* Quick-access icons (desktop; mobile uses the bottom action bar).
                   The bell is activity notifications only now (see
                   NotificationBell) — threads live in the avatar menu
@@ -186,8 +192,15 @@ export function Header() {
             </>
           ) : (
             <>
-              {/* Desktop: inline auth buttons — open the popup over the current page */}
+              {/* Desktop: Publicar first (guests compose as guests and
+                  sign in at publish — same flow the old feed composer
+                  opened), then inline auth buttons. */}
               <div className="hidden md:flex items-center gap-2">
+                {pathname !== '/listings/new' && (
+                  <Button asChild size="sm" className="h-8 px-4 text-xs font-semibold rounded-full bg-orange-600 hover:bg-orange-700 text-white">
+                    <Link href="/listings/new">{t.nav.publish}</Link>
+                  </Button>
+                )}
                 <Button variant="ghost" size="sm" onClick={() => openAuth('login')} className="h-8 px-3 text-xs text-gray-600 hover:text-gray-900">
                   {t.nav.login}
                 </Button>

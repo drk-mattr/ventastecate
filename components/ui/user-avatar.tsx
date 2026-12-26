@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { AvatarImg } from '@/components/ui/avatar-img'
 
 function getInitials(name: string) {
   return name
@@ -37,7 +37,7 @@ export function UserAvatar({
       className={`relative ${SIZES[size]} rounded-full bg-gray-200 flex items-center justify-center font-semibold overflow-hidden shrink-0 ${className}`}
     >
       {src ? (
-        <Image src={src} alt={name} fill className="object-cover" />
+        <AvatarImg src={src} alt={name} initials={getInitials(name || 'U')} />
       ) : (
         <span>{getInitials(name || 'U')}</span>
       )}

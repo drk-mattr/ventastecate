@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { AvatarImg, initialsOf } from '@/components/ui/avatar-img'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -150,12 +151,12 @@ export function SidePanel({ open, onClose, onReport, side }: { open: boolean; on
             <span className="relative h-10 w-10 rounded-full bg-white/20 flex items-center justify-center text-sm font-medium overflow-hidden shrink-0">
               {activeStore ? (
                 activeStore.avatar_url ? (
-                  <Image src={activeStore.avatar_url} alt={activeStore.name} fill className="object-cover" />
+                  <AvatarImg src={activeStore.avatar_url} alt={activeStore.name} initials={initialsOf(activeStore.name)} />
                 ) : (
                   <Store className="h-5 w-5 text-white/70" />
                 )
               ) : profile?.avatar_url ? (
-                <Image src={profile.avatar_url} alt={profile.display_name} fill className="object-cover" />
+                <AvatarImg src={profile.avatar_url} alt={profile.display_name} initials={initialsOf(profile.display_name)} />
               ) : (
                 profile?.display_name?.slice(0, 2).toUpperCase() ?? 'U'
               )}

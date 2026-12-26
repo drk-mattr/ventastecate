@@ -1,8 +1,8 @@
 'use client'
 
 import { Suspense, useState } from 'react'
+import { AvatarImg, initialsOf } from '@/components/ui/avatar-img'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/lib/auth/auth-context'
 import { useAuthModal } from '@/lib/auth/auth-modal-context'
@@ -170,22 +170,12 @@ export function Header() {
                 <div className="relative h-7 w-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium overflow-hidden">
                   {activeStore ? (
                     activeStore.avatar_url ? (
-                      <Image
-                        src={activeStore.avatar_url}
-                        alt={activeStore.name}
-                        fill
-                        className="object-cover"
-                      />
+                      <AvatarImg src={activeStore.avatar_url} alt={activeStore.name} initials={initialsOf(activeStore.name)} />
                     ) : (
                       <Store className="h-4 w-4 text-gray-500" />
                     )
                   ) : profile?.avatar_url ? (
-                    <Image
-                      src={profile.avatar_url}
-                      alt={profile.display_name}
-                      fill
-                      className="object-cover"
-                    />
+                    <AvatarImg src={profile.avatar_url} alt={profile.display_name} initials={initialsOf(profile.display_name)} />
                   ) : (
                     profile ? getInitials(profile.display_name) : 'U'
                   )}

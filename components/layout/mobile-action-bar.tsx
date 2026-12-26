@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import { AvatarImg, initialsOf } from '@/components/ui/avatar-img'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/lib/auth/auth-context'
 import { useAuthModal } from '@/lib/auth/auth-modal-context'
@@ -102,12 +102,12 @@ export function MobileActionBar() {
               <span className="relative h-6 w-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium overflow-hidden">
                 {activeStore ? (
                   activeStore.avatar_url ? (
-                    <Image src={activeStore.avatar_url} alt={activeStore.name} fill className="object-cover" />
+                    <AvatarImg src={activeStore.avatar_url} alt={activeStore.name} initials={initialsOf(activeStore.name)} />
                   ) : (
                     <Store className="h-3.5 w-3.5 text-gray-500" />
                   )
                 ) : profile?.avatar_url ? (
-                  <Image src={profile.avatar_url} alt={profile.display_name} fill className="object-cover" />
+                  <AvatarImg src={profile.avatar_url} alt={profile.display_name} initials={initialsOf(profile.display_name)} />
                 ) : (
                   profile ? getInitials(profile.display_name) : 'U'
                 )}

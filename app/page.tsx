@@ -373,7 +373,10 @@ export default async function Home({ searchParams }: HomeProps) {
             (useSearchParams). hideMobileTabs: on home the mobile tab
             row leaves (Filtros in the feed header replaces it);
             desktop pills and /search tabs stay. */}
-        <Suspense>
+        {/* Fallback reserves the pill row's height (h-9 + py-2 + border)
+            so the news rail doesn't jump when the streamed menu swaps
+            in at the top. Mobile hides the row, so no reserved space. */}
+        <Suspense fallback={<div aria-hidden className="hidden sm:block h-[53px] border-b bg-white" />}>
           <TypeShortcuts hideMobileTabs />
         </Suspense>
         {/* Stories: compact circles under the menu bar, WhatsApp/

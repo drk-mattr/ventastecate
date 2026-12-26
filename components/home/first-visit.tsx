@@ -10,7 +10,7 @@ const CATEGORIES = [
   { label: 'Casas en Venta', href: '/search?category=Casas%20en%20Venta', icon: KeyRound, bg: 'bg-gray-100 text-gray-900' },
   { label: 'Terrenos', href: '/search?category=Terrenos', icon: LandPlot, bg: 'bg-gray-100 text-gray-900' },
   { label: 'Eventos', href: '/search?type=event', icon: CalendarDays, bg: 'bg-gray-100 text-gray-900' },
-  { label: 'Noticias', href: '/search?type=news', icon: Newspaper, bg: 'bg-gray-100 text-gray-900' },
+  { label: 'Noticias', href: '/noticias', icon: Newspaper, bg: 'bg-gray-100 text-gray-900' },
 ]
 
 export function FirstVisit({ place = 'Tecate' }: { place?: string }) {

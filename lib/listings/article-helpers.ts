@@ -167,14 +167,14 @@ export function tagLinks(listing: {
   if (category && NEWS_CATEGORIES.includes(category)) {
     tags.push({
       label: category,
-      href: `/search?type=news&category=${encodeURIComponent(category)}`,
+      href: `/noticias?categoria=${encodeURIComponent(category)}`,
     })
   }
   const place = resolvePlace(listing.city, listing.location)
   if (place) {
     tags.push({
       label: place,
-      href: `/search?type=news&location=${encodeURIComponent(place)}`,
+      href: `/noticias?lugar=${encodeURIComponent(place)}`,
     })
   }
   return tags
